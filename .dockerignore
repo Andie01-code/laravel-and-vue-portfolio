@@ -1,0 +1,23 @@
+.git
+.env
+.env.*
+AGENTS.md
+CLAUDE.md
+laravel-and-vue-portfolio/
+node_modules/
+vendor/
+public/build/
+public/hot
+database/*.sqlite*
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+tests/
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache/
+public/images/design/darequest safari poster .webp.jpg
+public/images/Lessons Learned as a CS Student_ Avoid These Mistakes _ Prosper Osadayi posted on the topic _ LinkedIn_.jpg
