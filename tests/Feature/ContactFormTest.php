@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\PortfolioContactMessage;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class ContactFormTest extends TestCase
@@ -69,5 +70,29 @@ class ContactFormTest extends TestCase
         $response->assertServiceUnavailable()->assertJson([
             'message' => 'Email delivery is not configured yet. Please contact me on WhatsApp.',
         ]);
+    }
+
+    public function test_smtp_failure_returns_a_safe_fallback_message(): void
+    {
+        config([
+            'mail.default' => 'smtp',
+            'mail.contact_to' => 'owner@example.com',
+        ]);
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('owner@example.com')
+            ->andThrow(new TransportException('SMTP credentials rejected'));
+
+        $response = $this->postJson('/contact', [
+            'name' => 'Alex Example',
+            'email' => 'alex@example.com',
+            'message' => 'I would like to discuss a project with you.',
+        ]);
+
+        $response->assertServiceUnavailable()
+            ->assertJson([
+                'message' => 'Email delivery is temporarily unavailable. Please contact me on WhatsApp instead.',
+            ])
+            ->assertDontSee('SMTP credentials rejected');
     }
 }

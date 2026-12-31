@@ -6,6 +6,7 @@ use App\Mail\PortfolioContactMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContactController extends Controller
 {
@@ -29,11 +30,19 @@ class ContactController extends Controller
             ], 503);
         }
 
-        Mail::to($recipient)->send(new PortfolioContactMessage(
-            $validated['name'],
-            $validated['email'],
-            $validated['message'],
-        ));
+        try {
+            Mail::to($recipient)->send(new PortfolioContactMessage(
+                $validated['name'],
+                $validated['email'],
+                $validated['message'],
+            ));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Email delivery is temporarily unavailable. Please contact me on WhatsApp instead.',
+            ], 503);
+        }
 
         return response()->json([
             'message' => 'Thanks, your message has been sent.',
